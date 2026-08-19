@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Groeikansen voor Boek &amp; Houding &middot; Aizy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Special+Gothic+Expanded+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #160D27;
+    --bg-deep: #0B0718;
+    --bg-soft: #250F4D;
+    --ink: #FFFFFF;
+    --ink-dim: rgba(255,255,255,0.72);
+    --ink-mute: rgba(255,255,255,0.45);
+    --purple: #6935CC;
+    --purple-2: #5623B3;
+    --violet: #9965F2;
+    --pink: #FF47D8;
+    --cyan: #5AF2FF;
+    --card: rgba(255,255,255,0.04);
+    --card-strong: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.12);
+    --grad: linear-gradient(90deg, #5623B3 0%, #FF47D8 51.7%, #5AF2FF 100%);
+    --grad-soft: linear-gradient(135deg, rgba(105,53,204,0.35), rgba(255,71,216,0.18) 60%, rgba(90,242,255,0.15));
+    --good: #5AF2FF;
+    --warn: #FFB547;
+    --red: #FF6B8A;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background: var(--bg-deep);
+    color: var(--ink);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  .display {
+    font-family: "Special Gothic Expanded One", "Plus Jakarta Sans", sans-serif;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+  .grad {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ===== Deck ===== */
+  .deck { position: fixed; inset: 0; }
+  .slide {
+    position: absolute; inset: 0;
+    padding: clamp(28px, 5.5vh, 64px) clamp(32px, 5.5vw, 110px) clamp(64px, 9vh, 96px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(48px);
+    transition: opacity .55s ease, transform .55s ease, visibility 0s linear .55s;
+  }
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .55s ease, transform .55s ease;
+    z-index: 2;
+  }
+  .slide.prev { transform: translateX(-48px); }
+  .slide::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(800px 500px at 85% -10%, rgba(105,53,204,0.28), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(255,71,216,0.16), transparent 60%),
+      radial-gradient(600px 400px at 110% 110%, rgba(90,242,255,0.10), transparent 60%);
+    pointer-events: none;
+  }
+  .slide > * { position: relative; z-index: 1; }
+
+  /* staggered reveal */
+  .rv { opacity: 0; transform: translateY(18px); }
+  .slide.active .rv { animation: rise .6s ease forwards; }
+  .slide.active .rv:nth-child(1) { animation-delay: .05s; }
+  .slide.active .rv:nth-child(2) { animation-delay: .13s; }
+  .slide.active .rv:nth-child(3) { animation-delay: .21s; }
+  .slide.active .rv:nth-child(4) { animation-delay: .29s; }
+  .slide.active .rv:nth-child(5) { animation-delay: .37s; }
+  .slide.active .rv:nth-child(6) { animation-delay: .45s; }
+  .slide.active .rv:nth-child(7) { animation-delay: .53s; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  /* ===== Typography ===== */
+  .eyebrow {
+    font-weight: 600;
+    font-size: clamp(10px, 1.4vh, 12px);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: clamp(10px, 2vh, 20px);
+  }
+  .eyebrow .dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--grad);
+    margin-right: 10px;
+    vertical-align: 1px;
+  }
+  h1.title {
+    font-family: "Special Gothic Expanded One", "Plus Jakarta Sans", sans-serif;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1.06;
+    font-size: clamp(36px, 7.2vh, 84px);
+    margin: 0 0 clamp(12px, 2.4vh, 24px);
+  }
+  h2.heading {
+    font-family: "Special Gothic Expanded One", "Plus Jakarta Sans", sans-serif;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1.06;
+    font-size: clamp(24px, 4.6vh, 48px);
+    margin: 0 0 clamp(8px, 1.6vh, 16px);
+  }
+  p.lead {
+    font-size: clamp(14px, 2vh, 19px);
+    color: var(--ink-dim);
+    max-width: 900px;
+    margin: 0 0 clamp(10px, 2vh, 22px);
+  }
+  p.small {
+    font-size: clamp(11px, 1.55vh, 14px);
+    color: var(--ink-mute);
+    margin: clamp(8px, 1.4vh, 14px) 0 0;
+    max-width: 900px;
+  }
+  .meta {
+    color: var(--ink-mute);
+    font-size: clamp(10px, 1.5vh, 13px);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .gradient-line {
+    height: 3px;
+    width: 120px;
+    background: var(--grad);
+    border-radius: 999px;
+    margin-bottom: clamp(12px, 2.2vh, 24px);
+  }
+
+  /* ===== Components ===== */
+  .grid { display: grid; gap: clamp(10px, 1.8vh, 20px); }
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: clamp(14px, 2.4vh, 24px);
+    backdrop-filter: blur(6px);
+  }
+  .card.accent {
+    background: linear-gradient(135deg, rgba(105,53,204,0.35), rgba(255,71,216,0.15)), var(--card-strong);
+    border: 1px solid rgba(255,71,216,0.35);
+  }
+  .card.cyanline { border-color: rgba(90,242,255,0.35); background: linear-gradient(135deg, rgba(90,242,255,0.10), rgba(105,53,204,0.10)), var(--card); }
+  .card .label {
+    font-size: clamp(9px, 1.25vh, 11px);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: clamp(6px, 1.2vh, 12px);
+  }
+  .card h4 { margin: 0 0 6px; font-size: clamp(13px, 1.9vh, 18px); font-weight: 700; }
+  .card p { margin: 0; color: var(--ink-dim); font-size: clamp(11.5px, 1.6vh, 14.5px); }
+  .card .num-badge {
+    font-family: "Special Gothic Expanded One", sans-serif;
+    font-size: clamp(18px, 2.8vh, 28px);
+    margin-bottom: clamp(6px, 1.2vh, 12px);
+  }
+
+  .callout {
+    padding: clamp(12px, 2.2vh, 22px) clamp(16px, 2.4vh, 24px);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(105,53,204,0.18), rgba(90,242,255,0.05));
+    font-size: clamp(12px, 1.75vh, 15px);
+    color: var(--ink-dim);
+  }
+  .callout strong { color: var(--ink); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: clamp(6px, 1vh, 10px); }
+  .chip {
+    padding: clamp(5px, 0.9vh, 8px) clamp(10px, 1.6vh, 16px);
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+    font-size: clamp(10.5px, 1.5vh, 13.5px);
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+  .chip.hot { border-color: rgba(255,71,216,0.4); color: var(--ink); background: rgba(255,71,216,0.10); }
+
+  .bullets { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(7px, 1.3vh, 13px); }
+  .bullets li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 12px;
+    font-size: clamp(12px, 1.75vh, 15.5px);
+    color: var(--ink-dim);
+    align-items: start;
+  }
+  .bullets li::before {
+    content: "";
+    display: block;
+    width: 9px; height: 9px;
+    margin-top: 0.55em;
+    border-radius: 50%;
+    background: var(--grad);
+  }
+  .bullets li strong { color: var(--ink); }
+  .bullets.warnlist li::before { background: linear-gradient(135deg, #FFB547, #FF6B8A); border-radius: 3px; }
+
+  .sum-row {
+    display: grid;
+    grid-template-columns: clamp(34px, 4.4vh, 48px) 1fr;
+    gap: clamp(10px, 1.8vh, 18px);
+    padding: clamp(9px, 1.7vh, 18px) 0;
+    border-top: 1px solid var(--border);
+    align-items: start;
+  }
+  .sum-row:last-of-type { border-bottom: 1px solid var(--border); }
+  .sum-row .num {
+    font-family: "Special Gothic Expanded One", sans-serif;
+    font-size: clamp(16px, 2.4vh, 22px);
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sum-row h4 { margin: 0 0 3px; font-size: clamp(13px, 2vh, 19px); font-weight: 700; }
+  .sum-row p { margin: 0; color: var(--ink-dim); font-size: clamp(11.5px, 1.65vh, 15px); }
+
+  .platform-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(38px, 5.6vh, 56px); height: clamp(38px, 5.6vh, 56px);
+    border-radius: 14px;
+    background: var(--grad-soft);
+    border: 1px solid var(--border);
+    font-family: "Special Gothic Expanded One", sans-serif;
+    font-size: clamp(15px, 2.2vh, 22px);
+    flex-shrink: 0;
+  }
+  .role-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: clamp(9px, 1.3vh, 11px);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .role-tag.primary { background: rgba(90,242,255,0.14); color: var(--cyan); border: 1px solid rgba(90,242,255,0.35); }
+  .role-tag.support { background: rgba(255,71,216,0.12); color: var(--pink); border: 1px solid rgba(255,71,216,0.35); }
+
+  /* positioning spectrum */
+  .spectrum { margin-top: clamp(8px, 1.4vh, 14px); }
+  .spectrum .track {
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.10), rgba(105,53,204,0.55) 45%, rgba(255,71,216,0.75) 80%, rgba(90,242,255,0.9));
+    position: relative;
+  }
+  .spectrum .marker {
+    position: absolute;
+    top: 50%; left: 78%;
+    transform: translate(-50%, -50%);
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 5px rgba(255,255,255,0.18), 0 0 22px rgba(255,71,216,0.6);
+  }
+  .spectrum .ends {
+    display: flex; justify-content: space-between;
+    margin-top: 8px;
+    font-size: clamp(10px, 1.45vh, 13px);
+    color: var(--ink-mute);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .spectrum .ends b { color: var(--ink); font-weight: 700; }
+
+  /* keyword rows */
+  .kw {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: clamp(7px, 1.35vh, 13px) 0;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+    font-size: clamp(11px, 1.6vh, 14px);
+  }
+  .kw:last-child { border-bottom: 0; }
+  .kw .term { color: var(--ink); font-weight: 700; }
+  .kw .vol { color: var(--ink-mute); font-size: clamp(10px, 1.4vh, 12.5px); display: block; margin-top: 2px; }
+  .kw .bid {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--warn);
+    white-space: nowrap;
+  }
+  .kw .bid small { display: block; font-weight: 500; color: var(--ink-mute); font-size: clamp(9px, 1.3vh, 11px); text-align: right; letter-spacing: 0.05em; }
+  .trend-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: clamp(6px, 1.2vh, 12px);
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(90,242,255,0.12);
+    color: var(--cyan);
+    font-size: clamp(10px, 1.45vh, 12.5px);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  /* radius map */
+  .map-wrap { display: flex; align-items: center; justify-content: center; }
+  .map-wrap svg { width: 100%; height: auto; max-height: 34vh; display: block; }
+
+  /* package cards */
+  .pkg {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+    padding: clamp(11px, 1.9vh, 20px);
+  }
+  .pkg.mid { border-color: rgba(255,71,216,0.4); background: linear-gradient(160deg, rgba(105,53,204,0.28), rgba(255,71,216,0.10)); }
+  .pkg .name {
+    font-family: "Special Gothic Expanded One", sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: clamp(12px, 1.8vh, 17px);
+    margin-bottom: 4px;
+  }
+  .pkg p { margin: 0; font-size: clamp(10.5px, 1.5vh, 13px); color: var(--ink-dim); }
+  .pkg .price { margin-top: clamp(6px, 1vh, 10px); font-size: clamp(10px, 1.4vh, 12px); color: var(--ink-mute); letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* hooks */
+  .hook {
+    border-left: 3px solid transparent;
+    border-image: var(--grad) 1;
+    padding: clamp(4px, 0.8vh, 8px) 0 clamp(4px, 0.8vh, 8px) clamp(12px, 1.8vh, 18px);
+    font-size: clamp(12px, 1.75vh, 15.5px);
+    color: var(--ink);
+    font-weight: 600;
+    font-style: italic;
+  }
+
+  /* section head with number */
+  .sec-head { display: flex; align-items: baseline; gap: clamp(12px, 2vh, 22px); }
+  .sec-num {
+    font-family: "Special Gothic Expanded One", sans-serif;
+    font-size: clamp(28px, 5vh, 52px);
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1;
+  }
+
+  /* two-col master layout */
+  .split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(18px, 3.2vw, 48px); align-items: start; }
+
+  /* ===== Cover ===== */
+  .cover { justify-content: center; }
+  .cover::before {
+    background:
+      radial-gradient(900px 620px at 78% 20%, rgba(105,53,204,0.42), transparent 62%),
+      radial-gradient(700px 520px at 12% 92%, rgba(255,71,216,0.22), transparent 62%),
+      radial-gradient(560px 420px at 100% 100%, rgba(90,242,255,0.16), transparent 60%);
+  }
+  .client-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: clamp(18px, 3.4vh, 36px);
+  }
+  .client-logo-bg {
+    background: #FFFFFF;
+    border-radius: 14px;
+    padding: 8px 16px;
+    display: inline-flex;
+    align-items: center;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+  }
+  .client-logo-bg img { height: clamp(30px, 5vh, 48px); width: auto; display: block; }
+  .client-wordmark {
+    font-family: "Special Gothic Expanded One", sans-serif;
+    font-size: clamp(14px, 2.2vh, 20px);
+    letter-spacing: 0.06em;
+    color: #160D27;
+  }
+  .cover .tagline {
+    font-size: clamp(11px, 1.6vh, 14px);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  .orb.a { width: 220px; height: 220px; right: 9%; top: 16%; background: radial-gradient(circle at 30% 30%, rgba(153,101,242,0.55), rgba(105,53,204,0.12) 70%, transparent); animation: float 9s ease-in-out infinite; }
+  .orb.b { width: 120px; height: 120px; right: 22%; bottom: 22%; background: radial-gradient(circle at 30% 30%, rgba(255,71,216,0.45), transparent 70%); animation: float 7s ease-in-out infinite reverse; }
+  .orb.c { width: 70px; height: 70px; right: 6%; bottom: 38%; background: radial-gradient(circle at 30% 30%, rgba(90,242,255,0.5), transparent 70%); animation: float 11s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+
+  /* ===== Chrome: nav + indicator + footer ===== */
+  .chrome {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 12px clamp(24px, 4vw, 56px) 16px;
+    z-index: 50;
+    background: linear-gradient(to top, rgba(11,7,24,0.9), transparent);
+    pointer-events: none;
+  }
+  .chrome > * { pointer-events: auto; }
+  .aizy-foot { display: flex; align-items: center; gap: 10px; color: var(--ink-mute); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; }
+  .aizy-foot svg { height: 16px; width: auto; opacity: 0.8; }
+  .dots { display: flex; align-items: center; gap: 9px; }
+  .dots button {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    border: 0;
+    padding: 0;
+    background: rgba(255,255,255,0.22);
+    cursor: pointer;
+    transition: all .3s ease;
+  }
+  .dots button.on { width: 26px; border-radius: 999px; background: var(--grad); }
+  .navbtns { display: flex; align-items: center; gap: 10px; }
+  .counter { color: var(--ink-mute); font-size: 11px; letter-spacing: 0.18em; font-variant-numeric: tabular-nums; margin-right: 6px; }
+  .navbtn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .25s ease;
+  }
+  .navbtn:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); }
+  .navbtn:disabled { opacity: 0.3; cursor: default; }
+
+  @media (max-width: 980px) {
+    .split, .cols-3, .cols-4, .cols-2 { grid-template-columns: 1fr; }
+    .slide { overflow-y: auto; justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ===== SLIDE 1: COVER ===== -->
+  <section class="slide cover active" id="s1">
+    <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+    <div class="rv client-chip">
+      <span class="client-logo-bg">
+        <img src="https://boekenhouding.nl/wp-content/uploads/2025/03/Screenshot-2025-02-21-09.52.10-2.png" alt="Boek &amp; Houding" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+        <span class="client-wordmark" style="display:none">BOEK &amp; HOUDING</span>
+      </span>
+      <span class="tagline">Meer focus &middot; minder gedoe</span>
+    </div>
+    <h1 class="title rv">Groeikansen voor<br><span class="grad">Boek &amp; Houding</span></h1>
+    <p class="lead rv" style="font-size:clamp(16px,2.6vh,24px); font-weight:600; color:var(--ink);">Google Ads, Meta Ads &amp; CRO</p>
+    <p class="lead rv">De belangrijkste kansen op hoofdlijnen, als basis voor het gesprek.</p>
+    <div class="rv meta">Opgesteld door Aizy &middot; Eerste kennismaking &middot; Rijswijk en omgeving</div>
+  </section>
+
+  <!-- ===== SLIDE 2: COMMERCIELE UITGANGSPOSITIE ===== -->
+  <section class="slide" id="s2">
+    <div class="rv">
+      <div class="gradient-line"></div>
+      <h2 class="heading">De commerci&euml;le <span class="grad">uitgangspositie</span></h2>
+      <p class="lead">Vertrouwen, deskundigheid, transparantie en persoonlijk contact zijn doorslaggevend bij de keuze voor een boekhouder.</p>
+    </div>
+    <div class="grid cols-4 rv">
+      <div class="card">
+        <div class="num-badge grad">01</div>
+        <h4>Urgent probleem</h4>
+        <p>Boekhouding lost een urgent en herkenbaar ondernemersprobleem op.</p>
+      </div>
+      <div class="card">
+        <div class="num-badge grad">02</div>
+        <h4>Ontzorging + advies</h4>
+        <p>Het aanbod combineert administratieve ontzorging met financieel advies.</p>
+      </div>
+      <div class="card">
+        <div class="num-badge grad">03</div>
+        <h4>Voor elke fase</h4>
+        <p>Diensten voor zzp, mkb en groeiende ondernemingen, van basis tot strategie.</p>
+      </div>
+      <div class="card accent">
+        <div class="num-badge grad">04</div>
+        <h4>Laagdrempelige start</h4>
+        <p>Het gratis adviesgesprek biedt een eenvoudige, veilige eerste stap.</p>
+      </div>
+    </div>
+    <div class="rv" style="margin-top:clamp(16px,3vh,32px);">
+      <div class="card" style="padding:clamp(16px,2.8vh,28px);">
+        <div class="label">Positionering</div>
+        <div class="spectrum">
+          <div class="track"><div class="marker"></div></div>
+          <div class="ends"><span>Administratiekantoor</span><b>Financi&euml;le groeipartner</b></div>
+        </div>
+        <p class="small">Niet alleen administratiekantoor, maar partner in financi&euml;le groei. Dat is de rode draad in alle campagnes en pagina's.</p>
+        <p class="small"><strong style="color:var(--ink)">Extra onderscheid:</strong> Boek &amp; Houding is &eacute;&eacute;n persoon. Altijd direct contact met je eigen boekhouder, persoonlijke aandacht als werkwijze.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SLIDE 3: ROL VAN DE KANALEN ===== -->
+  <section class="slide" id="s3">
+    <div class="rv">
+      <div class="gradient-line"></div>
+      <h2 class="heading">De rol van <span class="grad">de kanalen</span></h2>
+    </div>
+    <div class="grid cols-2 rv" style="align-items:stretch;">
+      <div class="card cyanline" style="display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <span class="platform-badge">G</span>
+          <div>
+            <h4 style="margin:0;font-size:clamp(15px,2.3vh,21px);">Google Ads</h4>
+            <span class="role-tag primary">Primair acquisitiekanaal</span>
+          </div>
+        </div>
+        <ul class="bullets">
+          <li><span>Vangt ondernemers op die <strong>actief zoeken</strong> naar een boekhouder, administratiekantoor of financieel adviseur.</span></li>
+          <li><span>Waarschijnlijk de <strong>hoogste directe koopintentie</strong> van alle kanalen.</span></li>
+          <li><span>Direct meetbaar en lokaal stuurbaar rond Rijswijk.</span></li>
+        </ul>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <span class="platform-badge">M</span>
+          <div>
+            <h4 style="margin:0;font-size:clamp(15px,2.3vh,21px);">Meta Ads</h4>
+            <span class="role-tag support">Ondersteunend &amp; aanvullend</span>
+          </div>
+        </div>
+        <ul class="bullets">
+          <li><span>Cre&euml;ert <strong>herkenning</strong> en bouwt vertrouwen op v&oacute;&oacute;r het zoekmoment.</span></li>
+          <li><span>Bereikt ondernemers die nog niet zoeken, maar wel <strong>frustraties</strong> ervaren rondom administratie en overzicht.</span></li>
+          <li><span>Sterk in retargeting van eerdere websitebezoekers.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout rv" style="margin-top:clamp(14px,2.6vh,28px);">
+      <strong>Kernadvies:</strong> Google Ads voor directe vraag en kwalitatieve leads. Meta Ads voor vertrouwen, vraagcreatie en retargeting.
+    </div>
+  </section>
+
+  <!-- ===== SLIDE 4: GOOGLE ADS ===== -->
+  <section class="slide" id="s4">
+    <div class="rv">
+      <div class="gradient-line"></div>
+      <h2 class="heading" style="font-size:clamp(21px,4vh,42px);">Kansen binnen <span class="grad">Google Ads</span></h2>
+      <p class="lead" style="margin-bottom:clamp(8px,1.4vh,16px); font-size:clamp(12.5px,1.8vh,16.5px);">Waarschijnlijk het belangrijkste directe acquisitiekanaal. Hoge klikprijzen vragen om scherpe targeting, relevante zoekwoorden en sterke landingspagina's.</p>
+    </div>
+    <div class="split rv">
+      <div>
+        <div class="card" style="padding:clamp(12px,2vh,22px);">
+          <div class="label">Compacte campagnestructuur</div>
+          <ul class="bullets" style="gap:clamp(5px,1vh,10px);">
+            <li><span><strong>Lokale Search</strong> binnen ca. 15 tot 20 km rondom Rijswijk, gericht op mensen die zich echt in de regio bevinden.</span></li>
+            <li><span><strong>Per doelgroep:</strong> zzp, mkb en groeiende bedrijven.</span></li>
+            <li><span><strong>Per behoefte:</strong> boekhouding uitbesteden, overstappen van boekhouder, financieel advies.</span></li>
+            <li><span><strong>Branded Search</strong> voor bestaande merkinteresse.</span></li>
+            <li><span><strong>Remarketing</strong> voor bezoekers die nog geen gesprek aanvragen.</span></li>
+          </ul>
+        </div>
+        <div class="chips" style="margin-top:clamp(8px,1.5vh,14px);">
+          <span class="chip hot">boekhouder rijswijk</span>
+          <span class="chip">boekhouder den haag</span>
+          <span class="chip">administratiekantoor rijswijk</span>
+          <span class="chip">boekhouder delft</span>
+          <span class="chip">boekhouder voor zzp</span>
+          <span class="chip">boekhouder voor mkb</span>
+          <span class="chip">boekhouding uitbesteden</span>
+          <span class="chip">overstappen van boekhouder</span>
+          <span class="chip">financieel adviseur ondernemer</span>
+        </div>
+        <p class="small">15 tot 20 km is een eerste uitgangspunt. De definitieve straal stemmen we af op verzorgingsgebied, capaciteit en leadkwaliteit.</p>
+      </div>
+      <div>
+        <div class="grid cols-2" style="gap:clamp(8px,1.5vh,14px); align-items:stretch;">
+          <div class="map-wrap card" style="padding:clamp(8px,1.4vh,14px);">
+            <svg viewBox="0 0 300 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Radius rondom Rijswijk">
+              <defs>
+                <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FF47D8" stop-opacity="0.35"/>
+                  <stop offset="55%" stop-color="#6935CC" stop-opacity="0.12"/>
+                  <stop offset="100%" stop-color="#6935CC" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#5623B3"/>
+                  <stop offset="50%" stop-color="#FF47D8"/>
+                  <stop offset="100%" stop-color="#5AF2FF"/>
+                </linearGradient>
+              </defs>
+              <circle cx="150" cy="125" r="112" fill="url(#glow)"/>
+              <circle cx="150" cy="125" r="110" fill="none" stroke="url(#ring)" stroke-width="1.4" stroke-dasharray="4 6" opacity="0.8"/>
+              <circle cx="150" cy="125" r="78" fill="none" stroke="url(#ring)" stroke-width="1.2" stroke-dasharray="3 5" opacity="0.55"/>
+              <text x="150" y="24" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="9" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="1.5">~20 KM</text>
+              <text x="150" y="58" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="8.5" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="1.5">~15 KM</text>
+              <!-- center Rijswijk -->
+              <circle cx="150" cy="125" r="7" fill="#FF47D8"/>
+              <circle cx="150" cy="125" r="13" fill="none" stroke="#FF47D8" stroke-width="1" opacity="0.5">
+                <animate attributeName="r" values="9;18;9" dur="3s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0.6;0;0.6" dur="3s" repeatCount="indefinite"/>
+              </circle>
+              <text x="150" y="148" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Rijswijk</text>
+              <!-- surrounding places -->
+              <circle cx="112" cy="82" r="4" fill="#5AF2FF"/>
+              <text x="112" y="70" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-size="9" font-family="Plus Jakarta Sans, sans-serif">Den Haag</text>
+              <circle cx="192" cy="172" r="4" fill="#5AF2FF"/>
+              <text x="192" y="190" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-size="9" font-family="Plus Jakarta Sans, sans-serif">Delft</text>
+              <circle cx="228" cy="98" r="4" fill="#9965F2"/>
+              <text x="228" y="86" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-size="9" font-family="Plus Jakarta Sans, sans-serif">Zoetermeer</text>
+              <circle cx="196" cy="222" r="4" fill="#9965F2"/>
+              <text x="196" y="240" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-size="9" font-family="Plus Jakarta Sans, sans-serif">Rotterdam-rand</text>
+            </svg>
+          </div>
+          <div class="card accent" style="padding:clamp(12px,2vh,20px);">
+            <div class="label">Hoge intentie, stevige klikprijzen</div>
+            <div class="kw">
+              <div><span class="term">"Boekhouder"</span><span class="vol">ca. 40 zoekopdrachten p/m</span></div>
+              <div class="bid">&euro;4,56 &ndash; &euro;8,81<small>indicatief topbod</small></div>
+            </div>
+            <div class="kw">
+              <div><span class="term">"Boekhouder Rijswijk"</span><span class="vol">ca. 20 zoekopdrachten p/m &middot; hoge concurrentie</span></div>
+              <div class="bid">&euro;3,19 &ndash; &euro;7,93<small>indicatief topbod</small></div>
+            </div>
+            <span class="trend-pill">&#9650; Zoekvolume "boekhouder Rijswijk" ca. +50% in de getoonde periode</span>
+            <p style="margin-top:clamp(6px,1vh,10px); font-size:clamp(9.5px,1.35vh,11.5px); color:var(--ink-mute);">Indicatieve biedingsniveaus uit Google Keyword Planner, geen gegarandeerde werkelijke CPC's.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="callout rv" style="margin-top:clamp(10px,2vh,20px); font-size:clamp(11.5px,1.65vh,14.5px);">
+      <strong>Conclusie:</strong> beperkt lokaal zoekvolume, sterke intentie. Met klikprijzen tot zo'n &euro;8 &agrave; &euro;9 zijn scherpe targeting, relevante landingspagina's en goede opvolging essentieel. Versterk ook het Google Bedrijfsprofiel, locatie-assets en lokale reviews.
+    </div>
+  </section>
+
+  <!-- ===== SLIDE 5: META ADS ===== -->
+  <section class="slide" id="s5">
+    <div class="rv">
+      <div class="gradient-line"></div>
+      <h2 class="heading">Kansen binnen <span class="grad">Meta Ads</span></h2>
+      <p class="lead" style="font-size:clamp(12.5px,1.8vh,16.5px);">Meta als ondersteunende test, niet als hoofdkanaal voor directe leads. De grootste waarde: vertrouwen opbouwen en bezoekers opnieuw bereiken.</p>
+    </div>
+    <div class="grid cols-4 rv">
+      <div class="card">
+        <div class="num-badge grad">01</div>
+        <h4>Herkenbare beelden</h4>
+        <p>Statische ads en carrousels over tijdverlies, administratiestress en gebrek aan overzicht.</p>
+      </div>
+      <div class="card">
+        <div class="num-badge grad">02</div>
+        <h4>De persoon centraal</h4>
+        <p>De persoon achter Boek &amp; Houding zichtbaar maken.</p>
+      </div>
+      <div class="card">
+        <div class="num-badge grad">03</div>
+        <h4>Bewijs &amp; verhalen</h4>
+        <p>Praktijkvoorbeelden en klantverhalen bouwen vertrouwen.</p>
+      </div>
+      <div class="card cyanline">
+        <div class="num-badge grad">04</div>
+        <h4>Retargeting</h4>
+        <p>Websitebezoekers en formulierverlaters opnieuw bereiken.</p>
+      </div>
+    </div>
+    <div class="split rv" style="margin-top:clamp(12px,2.4vh,26px); grid-template-columns: 0.95fr 1.05fr;">
+      <div class="card" style="padding:clamp(12px,2.2vh,22px); display:grid; gap:clamp(8px,1.5vh,14px);">
+        <div class="label">Voorbeeldhooks</div>
+        <div class="hook">"Ondernemen zonder gedoe met je boekhouding."</div>
+        <div class="hook">"Weet jij wat je cijfers je &eacute;cht vertellen?"</div>
+        <div class="hook">"Jij focust op je bedrijf. Wij houden grip op de cijfers."</div>
+      </div>
+      <div class="card" style="padding:clamp(12px,2.2vh,22px);">
+        <div class="label">Mogelijke contentrichtingen</div>
+        <div class="chips">
+          <span class="chip">Korte tips van een financieel expert</span>
+          <span class="chip">Veelgemaakte fouten bij de administratie</span>
+          <span class="chip">Wanneer is het tijd om je boekhouding uit te besteden?</span>
+          <span class="chip">Wat kost te weinig financieel inzicht?</span>
+          <span class="chip">Persoonlijke kennismaking</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SLIDE 6: CRO ===== -->
+  <section class="slide" id="s6">
+    <div class="rv">
+      <div class="gradient-line"></div>
+      <h2 class="heading" style="font-size:clamp(20px,3.8vh,40px);">Van brede onepager naar <span class="grad">een duidelijke keuze</span></h2>
+      <p class="lead" style="font-size:clamp(12px,1.7vh,15.5px); margin-bottom:clamp(8px,1.4vh,16px);">Aizy bepaalt de richting en prioriteiten. De uitvoering van website en CRO loopt via onze vaste partner.</p>
+    </div>
+    <div class="split rv" style="gap:clamp(16px,2.6vw,40px);">
+      <div>
+        <div class="label" style="font-size:clamp(9px,1.3vh,11px); letter-spacing:0.22em; text-transform:uppercase; color:var(--ink-mute); margin-bottom:clamp(6px,1.2vh,12px);">Huidige conversiedrempels</div>
+        <ul class="bullets warnlist" style="gap:clamp(6px,1.2vh,12px); font-size:clamp(11px,1.6vh,14px);">
+          <li><span>&Eacute;&eacute;n pagina voor alle doelgroepen en diensten houdt de boodschap breed.</span></li>
+          <li><span>Geen pakketten of vanafprijzen zichtbaar, terwijl "transparante vaste maandprijs" de belofte is.</span></li>
+          <li><span>"Eerste maand gratis t.w.v. &euro;125" mist context zonder reguliere prijs.</span></li>
+          <li><span>Het formulier vraagt veel voordat duidelijk is wat de bezoeker krijgt.</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="label" style="font-size:clamp(9px,1.3vh,11px); letter-spacing:0.22em; text-transform:uppercase; color:var(--ink-mute); margin-bottom:clamp(6px,1.2vh,12px);">Vijf aanbevelingen</div>
+                <div class="sum-row" style="padding:clamp(6px,1.1vh,12px) 0;"><div class="num">1</div><div><p style="font-size:clamp(11px,1.6vh,14px);"><strong style="color:var(--ink)">Aparte landingspagina's</strong> voor zzp, mkb, premium en strategisch advies.</p></div></div>
+        <div class="sum-row" style="padding:clamp(6px,1.1vh,12px) 0;"><div class="num">2</div><div><p style="font-size:clamp(11px,1.6vh,14px);"><strong style="color:var(--ink)">Pakketkaarten</strong> met doelgroep, werkzaamheden en een vanafprijs.</p></div></div>
+        <div class="sum-row" style="padding:clamp(6px,1.1vh,12px) 0;"><div class="num">3</div><div><p style="font-size:clamp(11px,1.6vh,14px);"><strong style="color:var(--ink)">Drie stappen</strong> die uitleggen wat er na een aanvraag gebeurt.</p></div></div>
+        <div class="sum-row" style="padding:clamp(6px,1.1vh,12px) 0;"><div class="num">4</div><div><p style="font-size:clamp(11px,1.6vh,14px);"><strong style="color:var(--ink)">Vertrouwen bij de CTA:</strong> reviews, expertise en gezichten dichter bij de knop.</p></div></div>
+        <div class="sum-row" style="padding:clamp(6px,1.1vh,12px) 0;"><div class="num">5</div><div><p style="font-size:clamp(11px,1.6vh,14px);"><strong style="color:var(--ink)">Korter formulier:</strong> naam, e-mail, telefoonnummer en bedrijfstype.</p></div></div>
+      </div>
+    </div>
+    <div class="grid cols-4 rv" style="margin-top:clamp(12px,2.2vh,22px); grid-template-columns: 1fr 1fr 1fr 1.4fr; align-items:start;">
+      <div class="pkg">
+        <div class="name">Basis</div>
+        <p>Administratie, verwerking en aangiftes</p>
+        <div class="price">Vanafprijs tonen</div>
+      </div>
+      <div class="pkg mid">
+        <div class="name">Premium</div>
+        <p>Administratie, financieel inzicht en kwartaaladvies</p>
+        <div class="price">Vanafprijs tonen</div>
+      </div>
+      <div class="pkg">
+        <div class="name">Groei</div>
+        <p>Rapportages, prognoses en strategische begeleiding</p>
+        <div class="price">Vanafprijs tonen</div>
+      </div>
+      <div class="card" style="padding:clamp(10px,1.7vh,18px);">
+        <div class="label">Meten wat omzet oplevert</div>
+        <div class="chips" style="gap:5px;">
+          <span class="chip" style="font-size:clamp(9px,1.3vh,11.5px);">Formulier- &amp; beltracking</span>
+          <span class="chip" style="font-size:clamp(9px,1.3vh,11.5px);">GA4 + enhanced conversions</span>
+          <span class="chip" style="font-size:clamp(9px,1.3vh,11.5px);">Meta Pixel + Conversions API</span>
+          <span class="chip" style="font-size:clamp(9px,1.3vh,11.5px);">Consent Mode</span>
+          <span class="chip" style="font-size:clamp(9px,1.3vh,11.5px);">Offline conversies: lead &rarr; MQL &rarr; klant</span>
+          <span class="chip hot" style="font-size:clamp(9px,1.3vh,11.5px);">Sturen op klantwaarde, niet op formulieren</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SLIDE 7: START ===== -->
+  <section class="slide" id="s7">
+    <div class="rv">
+      <div class="gradient-line"></div>
+      <h2 class="heading">Voorgestelde <span class="grad">start</span></h2>
+    </div>
+    <div class="split rv" style="grid-template-columns: 1.05fr 0.95fr;">
+      <div>
+        <div class="sum-row"><div class="num">1</div><div><h4>Fundament</h4><p>Tracking, werkgebied, doelgroep en commerci&euml;le doelstellingen bepalen.</p></div></div>
+        <div class="sum-row"><div class="num">2</div><div><h4>Website</h4><p>Proposities, pakketten en landingspagina's verduidelijken.</p></div></div>
+        <div class="sum-row"><div class="num">3</div><div><h4>Google Ads</h4><p>Starten met lokale zoekopdrachten met de hoogste koopintentie.</p></div></div>
+        <div class="sum-row"><div class="num">4</div><div><h4>Meta Ads</h4><p>Proposities en herkenbare content gecontroleerd testen.</p></div></div>
+        <div class="sum-row"><div class="num">5</div><div><h4>Optimaliseren</h4><p>Sturen op gekwalificeerde leads en nieuwe klanten.</p></div></div>
+      </div>
+      <div>
+        <div class="card" style="padding:clamp(14px,2.4vh,26px);">
+          <div class="label">Gesprekspunten</div>
+          <ul class="bullets" style="gap:clamp(6px,1.2vh,12px); font-size:clamp(11.5px,1.65vh,14.5px);">
+            <li><span>Welk type klant heeft nu de hoogste prioriteit?</span></li>
+            <li><span>Welke plaatsen vallen binnen het werkgebied rondom Rijswijk?</span></li>
+            <li><span>Welke diensten en abonnementen zijn commercieel het interessantst?</span></li>
+            <li><span>Wat kosten de diensten en wat is een nieuwe klant gemiddeld waard?</span></li>
+            <li><span>Welke marketing, tracking en campagnes zijn eerder ingezet?</span></li>
+          </ul>
+        </div>
+        <div class="card accent" style="margin-top:clamp(10px,1.8vh,18px); padding:clamp(12px,2vh,20px); display:flex; align-items:center; gap:clamp(12px,2vh,20px);">
+          <div style="font-family:'Special Gothic Expanded One',sans-serif; font-size:clamp(22px,3.4vh,36px); line-height:1;" class="grad">&euro;25</div>
+          <div>
+            <h4 style="margin:0 0 3px; font-size:clamp(12.5px,1.8vh,16px); font-weight:700;">Dagbudget per kanaal</h4>
+            <p style="margin:0; color:var(--ink-dim); font-size:clamp(10.5px,1.5vh,13px);">Startpunt: &euro;25 per dag voor Google Ads en &euro;25 voor Meta Ads. Op- of afschalen op leadkwaliteit en resultaat.</p>
+          </div>
+        </div>
+        <div class="callout rv" style="margin-top:clamp(10px,1.8vh,18px);">
+          <strong>Samengevat:</strong> eerst zorgen dat het aanbod helder, lokaal relevant en meetbaar is. Daarna de meest waardevolle zoekvraag afvangen en gecontroleerd opschalen.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===== Bottom chrome ===== -->
+<div class="chrome">
+  <div class="aizy-foot">
+    <svg viewBox="270 440 530 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aizy">
+      <g fill="#FFFFFF">
+        <ellipse cx="318" cy="599.1" rx="40.8" ry="40.8" transform="translate(-283.2 913.1) rotate(-89.6)"/>
+        <path d="M447.5,513.4c-9.4-5.9-28.5-6.2-45.6-5.1-16.3,1.1-31.4-8.3-37.6-23.5-6.5-15.9-15.2-32.9-24.6-38.8-19.2-12-44.4-6.1-56.4,13.1-12,19.2-6.1,44.5,13.1,56.4,9.4,5.9,28.5,6.2,45.6,5.1,16.3-1.1,31.4,8.3,37.6,23.5,6.5,15.9,15.2,32.9,24.6,38.8,19.2,12,44.4,6.1,56.4-13.1,12-19.2,6.1-44.5-13.1-56.4Z"/>
+      </g>
+      <g fill="#F2F2F2">
+        <path d="M789.8,489c0-2-1.5-3.4-4.1-3.4h-4v9.7h2.1v-3h2.2l1.9,3h2.1l-2.2-3.3c1.3-.5,1.9-1.6,1.9-3ZM785.6,490.7h-1.8v-3.4h1.8c1.4,0,2.2.6,2.2,1.7s-.8,1.7-2.2,1.7Z"/>
+        <path d="M785.3,481.8c-4.9,0-8.7,3.8-8.7,8.7s3.8,8.7,8.7,8.7,8.7-3.8,8.7-8.7-3.7-8.6-8.7-8.6ZM785.3,497.8c-4.2,0-7.3-3.2-7.3-7.3s3.1-7.3,7.3-7.3,7.2,3.2,7.2,7.3-3.2,7.4-7.3,7.4Z"/>
+        <path d="M696.2,610.5l2.8-18c2.3.5,4.7.7,7.1.8,5.7,0,8-2.3,8-6.8s-.6-4.9-3.6-14.1l-21.8-66.7h20.4l16.7,53.8,17-53.8h20l-23.7,73.5c-8,24.9-14.1,33.5-28.6,33.5-4.9,0-9.7-.7-14.4-2.2ZM496,545.3c.1-22.5,18.5-40.6,41-40.5.2,0,.4,0,.5,0,8.2,0,16.2,2.4,22.9,7.1v-6.3h19.3v78.6h-19.3v-5.2c-6.8,4.4-14.8,6.9-22.9,6.9-22.7.3-41.2-17.9-41.5-40.6,0,0,0,0,0,0ZM514.6,545.3c.1,12.7,10.5,22.8,23.1,22.7,12.5-.1,22.5-10.2,22.7-22.7-.1-12.7-10.5-22.8-23.1-22.7-12.5.1-22.5,10.2-22.7,22.7ZM616.3,584.2v-17.1l41.6-44.3h-39.6v-17.2h65.5v17.2l-41.6,44.3h44.4v17.1h-70.3ZM589.7,584.2v-78.6h19.5v78.6h-19.5ZM588.1,488.2c0-6.2,4.9-11.2,11.1-11.2,6.2,0,11.2,4.9,11.2,11.1,0,6.2-4.9,11.2-11.1,11.2,0,0,0,0,0,0-6.1,0-11.1-4.9-11.1-11.1,0,0,0,0,0,0Z"/>
+      </g>
+    </svg>
+    <span>Aizy &middot; AI marketing made aizy</span>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="navbtns">
+    <span class="counter" id="counter">1 / 7</span>
+    <button class="navbtn" id="prevBtn" aria-label="Vorige slide">&#8592;</button>
+    <button class="navbtn" id="nextBtn" aria-label="Volgende slide">&#8594;</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var dotsWrap = document.getElementById('dots');
+  var counter = document.getElementById('counter');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var current = 0;
+
+  slides.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.setAttribute('aria-label', 'Ga naar slide ' + (i + 1));
+    b.addEventListener('click', function () { goTo(i); });
+    dotsWrap.appendChild(b);
+  });
+  var dots = Array.prototype.slice.call(dotsWrap.children);
+
+  function goTo(i) {
+    if (i < 0 || i >= slides.length || i === current) return;
+    slides[current].classList.remove('active');
+    slides[current].classList.toggle('prev', i > current);
+    slides[i].classList.remove('prev');
+    if (i < current) slides[i].classList.add('prev');
+    // force reflow so entry direction is applied before activating
+    void slides[i].offsetWidth;
+    slides[i].classList.remove('prev');
+    slides[i].classList.add('active');
+    current = i;
+    update();
+  }
+
+  function update() {
+    dots.forEach(function (d, i) { d.classList.toggle('on', i === current); });
+    counter.textContent = (current + 1) + ' / ' + slides.length;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+  }
+
+  prevBtn.addEventListener('click', function () { goTo(current - 1); });
+  nextBtn.addEventListener('click', function () { goTo(current + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') {
+      e.preventDefault(); goTo(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+      e.preventDefault(); goTo(current - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault(); goTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); goTo(slides.length - 1);
+    }
+  });
+
+  // touch swipe
+  var startX = null;
+  document.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (startX === null) return;
+    var dx = e.changedTouches[0].clientX - startX;
+    if (dx < -50) goTo(current + 1);
+    else if (dx > 50) goTo(current - 1);
+    startX = null;
+  }, { passive: true });
+
+  update();
+})();
+</script>
+
+</body>
+</html>
